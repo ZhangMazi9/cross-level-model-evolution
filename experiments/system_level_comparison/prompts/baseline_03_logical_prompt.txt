@@ -1,0 +1,463 @@
+# XLanguage reference for complete logical and physical simulation models
+
+Use this reference and the complete example supplied with this stage.
+Return a self-contained XLanguage source file, not JSON, pseudocode, C++, or
+Markdown. Adapt the example to the task; its pump assumptions and numerical
+values are illustrative, not requirements for other systems.
+
+Use the XCom toolchain and follow the event-delivery and simulation-horizon
+conventions below.
+
+This reference covers the syntax and modeling obligations needed by this RFLP
+baseline: declarations, expressions, control flow, discrete events, continuous
+dynamics, assembly, initialization, and simulation. It is not an exhaustive
+specification of unrelated XLanguage features such as MDO, agents, AIOT, or
+external library APIs. Do not invent syntax for features not demonstrated here.
+
+## 1. Complete file structure and names
+
+A runnable model must contain all four layers, in this order:
+
+1. `package PackageName`, enclosing component type definitions and a `couple`.
+2. Component definitions (`discrete`, `continuous`, or `block`) and the `couple`
+   that instantiates and connects them. Close each definition with `end;`.
+3. A `pruning:` section inside the package, declaring the top-level instance.
+4. A `simulation of PackageName { ... }` block OUTSIDE the package.
+
+The assembly and entry-point pattern is:
+
+```xl
+    couple SystemAssembly
+        part:
+            SourceType source;
+            ReceiverType receiver;
+        connection:
+            connect(source.output_port, receiver.input_port);
+    end;
+    pruning:
+        instance sys of SystemAssembly {}
+    end;
+end;
+simulation of PackageName {
+    run instance sys;
+    solver StopTime = 8.0;
+}
+```
+
+This is a structural template, not a standalone example: define `SourceType`,
+`ReceiverType`, and their ports inside the opening `package PackageName` first.
+Use the complete stage example for a runnable file. `PackageName` in the
+simulation block must match the package; `sys` must match the pruning instance;
+`SystemAssembly` must name the declared couple. Use the requested model identifier
+as the package name, and update all related references consistently.
+
+Names are case sensitive. Use ASCII letters and underscores followed by letters,
+digits, or underscores; do not begin with a digit. Keep type, instance, state,
+port, and variable names unique in their respective scopes. Use `//` for comments.
+The self-contained examples need no external imports or `within` clause.
+
+## 2. Component kinds and declaration sections
+
+- `discrete Name ... end;`: event-driven logical subsystem with a state machine.
+- `continuous Name ... end;`: physical component with differential/algebraic
+  equations and initial conditions.
+- `block Name ... end;`: instantaneous signal transformation or boundary signal,
+  expressed in `action:`. It does not substitute for a physical dynamic state.
+- `couple Name ... end;`: component instances and connections.
+
+Place declarations before behavior sections. Use `parameter:`, `port:`, `value:`,
+and, in a couple, `part:`. Each declaration ends with `;`. A section header does
+not require its own `end;`; the containing component does.
+
+```xl
+parameter:
+    real gain = 1.0;
+port:
+    input real command;
+    output real response;
+value:
+    real internal_state;
+    int counter = 0;
+    bool active = false;
+```
+
+Use `real` for physical quantities, `int` for counts/mode codes, and `bool` for
+conditions. Boolean literals are lowercase `true` and `false`. Declare a name
+only once: an output declared in `port:` must not be redeclared in `value:`.
+Use a distinct internal state and map it to an output through an equation when
+both are needed. Give each persistent discrete variable an initial value.
+
+## 3. Expressions, assignments, types, and conditions
+
+- Assignment is `name = expression;` in actions and event handlers. NEVER use
+  `:=`. An equation also uses `=`, but expresses a model relation.
+- Comparisons: `<`, `<=`, `>`, `>=`, `==`, `!=`. Use `==` for equality tests.
+- Boolean operators: `and`, `or`, `not`; not `&&`, `||`, or `!`.
+- Numeric operators: `+`, `-`, `*`, `/`, and `^`. Use parentheses to make
+  precedence explicit. Use numeric operands for arithmetic, not booleans.
+- `time` is the simulation time supplied by the runtime; do not redeclare it.
+- `der(state)` denotes a time derivative in continuous equations.
+- Convert a boolean decision to a numeric command using conditional assignment;
+  do not multiply a real by a boolean or assign a comparison to a real output.
+- Do not invent library functions, overloaded types, or helper APIs. The examples
+  require no external mathematical library.
+
+Use statement-level conditionals in `action:` and equation-level conditionals
+in `equation:`. The physical example verifies the following branch form:
+
+```xl
+if input_value < 0.0 then
+    output_value = 0.0;
+elseif input_value > 1.0 then
+    output_value = 1.0;
+else
+    output_value = input_value;
+end;
+```
+
+Write `elseif`, not `elsif`; close with `end;`, not `end if;`. Do not write
+`output_value = if ... then ... else ...;` or Python/C-style ternary expressions.
+For algebraic outputs, provide an assignment on every branch. In discrete event
+handlers, use initialized defaults and separate `if` blocks with disjoint
+conditions, as in the logical example; the discrete code generator does
+not reliably preserve all `elseif`/`else` branches. Calculate pending outputs
+first, then transition to a dedicated sending state. Do not place `send` inside
+the decision branches or rely on an immediate reply in `when receive`.
+
+## 4. Discrete states, timed stimuli, and event communication
+
+Use event ports for discrete messages:
+
+```xl
+port:
+    event input real demand_in;
+    event output real command_out;
+    event output bool alarm_out;
+```
+
+Define a `state:` section containing exactly one `initial state StateName` and
+any further `state OtherName` definitions. Each state ends with `end;`. Each
+handler inside a state ends with its own `end;`:
+
+```xl
+state:
+    initial state Waiting
+        when entry then
+            statehold(infinite);
+        end;
+        when receive(demand_in) then
+            last_demand = demand_in;
+            transition(EmitCommand);
+        end;
+    end;
+    state EmitCommand
+        when entry then
+            statehold(0.0);
+        end;
+        when timeout then
+            send(command_out, last_demand);
+            transition(Waiting);
+        end;
+    end;
+```
+
+Here `last_demand` must first be declared in `value:`. `statehold(infinite)` waits
+for input. `statehold(2.0)` schedules a timeout after a relative delay of 2.0 time
+units. Timed handlers use `when timeout then ... end;`. Use `when entry then`,
+not `when entry() then`; use `when timeout then`, not `when timeover() then`.
+Use the forms demonstrated in the executable examples.
+
+`send(output_port, typed_value);` emits an event; assignment alone does not emit
+one. `when receive(input_port)` handles arrival and exposes the received value
+through the input port name. `transition(StateName);` refers to a state defined
+in the same component. Do not invent arrow transitions or an `on event` syntax.
+
+For this runtime, route replies through the zero-delay internal event
+shown above: receive and compute, transition to `EmitCommand`, emit in its
+`when timeout`, then return to the waiting state. A direct `send` inside
+`when receive` can compile yet fail to reach downstream components. The
+zero-delay sending state must leave after one internal event; do not create an
+unconditional zero-delay cycle.
+
+Internal-event output is evaluated before the state-update actions for that
+timeout. Prepare variable payloads in the earlier receive handler/state, or use
+constant payloads in a scheduled source. Do not assume that an assignment just
+above `send` in the same timeout changes the emitted variable payload. Also,
+`send` does not reliably update the source port's logged stored value. The scenario example explicitly assigns each port's stored value and
+sends the corresponding constant; the receiver trace confirms delivery.
+
+Distinguish environmental stimuli from controller decisions. A source component
+can schedule commands/disturbances; controller modes and outputs should respond
+to those inputs and monitored conditions. Use nonzero delays where appropriate;
+an unconditional cycle of zero-delay states can prevent time advancement.
+Ensure every required scenario actually occurs before `StopTime`.
+
+Independent simultaneous events need explicit handling semantics. The example
+uses separate observers for command and alarm messages so one handler cannot
+mask another. Do not assume several `when receive(...)` clauses all execute for
+the same simultaneous input bag without checking the target runtime behavior.
+
+## 5. Continuous physical dynamics and algebraic blocks
+
+Declare parameters, ports, and state variables first; initialize states in
+`initial equation:`; put the dynamic and output relations in `equation:`:
+
+```xl
+initial equation:
+    flow_state = 0.0;
+equation:
+    der(flow_state) = (gain * drive - flow_state) / time_constant;
+    outlet_flow = flow_state;
+```
+
+Use positive physical time constants and meaningful parameter values. State the
+units and reduced-model assumptions in comments. Match units across each
+equation. Each independent continuous state needs a governing derivative
+relation and a compatible initial condition. Do not also force the same state
+to a prescribed value at all times; that can overconstrain the model.
+
+Use `block` plus `action:` for algebraic controllers, sensors, and piecewise
+boundary commands. A physical response needs a real dynamic component, not only
+constant outputs or a time table. Connect disturbances/commands to the physical
+equations. Keep physical entities and their interfaces identifiable.
+
+Continuous scalar signal ports use `input real` / `output real`. Event ports
+carry messages and have different execution semantics. Do not wire a discrete
+event port directly to an ordinary continuous input and assume automatic
+sample/hold behavior. This stage's example implements the logical demand
+sequence as a held boundary signal and the protection decision as a block.
+
+This reference uses causal signal interfaces for reduced physical models.
+Acausal connectors (`connector`, `flow`) and external component libraries require
+their own constitutive/connection rules; they are not needed by this baseline
+reference and should not be invented from analogy to another language.
+
+## 6. Instances, interfaces, and connections
+
+Instantiate components only in `part:` using `Type instance_name;`. Do not use
+`instance` there: `instance sys of ... {}` belongs in `pruning:`. Wire instances
+under `connection:` with `connect(source.output, destination.input);`.
+Refer to instance names, not component type names, in connections.
+
+Check that every referenced type, instance, port, and state is defined. Match
+port types and communication kinds. For scalar causal inputs, provide one
+intended driver; avoid unconnected required inputs and competing drivers.
+All components required by the task must be reachable from the top-level couple.
+Provide observable outputs for both normal and disturbance/fault behavior.
+
+## 7. Simulation and final source review
+
+Include `pruning:` and `simulation of ...` even when the component definitions
+look complete. A component-only file is not a runnable system. Set an explicit,
+finite, positive `solver StopTime` that includes the required events and enough
+response time. Use only solver option names supported by the target toolchain;
+`StopTime` is sufficient for these examples.
+
+The simulation loop can execute the first scheduled event after
+`StopTime`. If every component becomes passive, it can jump to a large sentinel
+time. In a purely discrete demonstration, keep a positive-delay idle tick in the
+scenario source after its final stimulus, as in the example's `Finished` state.
+This tick emits no commands and does not drive controller decisions. With a
+0.01 tick and `StopTime = 8.0`, these examples finish at 8.01; interpret this as
+one scheduler step of overshoot, not exact termination at 8.0. Keep all required
+design events within the requested horizon and check actual output timestamps.
+
+Before returning the source, check:
+
+- All definitions, state handlers, conditionals, and the package are closed.
+- All assignments use `=`, all statements end with `;`, all names resolve.
+- There are no duplicate declarations or boolean/numeric arithmetic mistakes.
+- All required inputs are connected and event payloads match their port types.
+- The logical model reacts to the requested scenarios and produces observable
+  commands/modes/alarms; the physical model has meaningful dynamics and outputs.
+- The physical model preserves the logical model's relevant scenarios and
+  command/protection meanings, with explicit mappings in comments.
+- Package, couple, pruning instance, and simulation names agree.
+- The file contains actual task-specific model code and no placeholders.
+
+Previous generated models provide design context, not an authoritative syntax
+reference. If their syntax conflicts with this reference, preserve their intended
+design meaning while writing valid syntax in the output. This baseline
+performs one generation per stage and receives no compiler feedback for
+repair; self-review is part of the same generation, not an additional tool call.
+
+Complete logical model example (all components and simulation entry included):
+```xl
+package ExamplePumpLogical
+    // Stimulus only: start at 1 s, invalid demand at 3 s, recover at 5 s, stop at 7 s.
+    discrete DemandScenario
+        port:
+            event output real demand;
+        state:
+            initial state BeforeStart
+                when entry then
+                    statehold(1.0);
+                end;
+                when timeout then
+                    demand = 1.0;
+                    send(demand, 1.0);
+                    transition(Started);
+                end;
+            end;
+            state Started
+                when entry then
+                    statehold(2.0);
+                end;
+                when timeout then
+                    demand = -1.0;
+                    send(demand, -1.0);
+                    transition(Disturbed);
+                end;
+            end;
+            state Disturbed
+                when entry then
+                    statehold(2.0);
+                end;
+                when timeout then
+                    demand = 0.5;
+                    send(demand, 0.5);
+                    transition(Recovered);
+                end;
+            end;
+            state Recovered
+                when entry then
+                    statehold(2.0);
+                end;
+                when timeout then
+                    demand = 0.0;
+                    send(demand, 0.0);
+                    transition(Finished);
+                end;
+            end;
+            state Finished
+                // Idle scheduler tick only; emits no further commands.
+                // simulation loops may otherwise jump to "infinite".
+                when entry then
+                    statehold(0.01);
+                end;
+                when timeout then
+                    transition(Finished);
+                end;
+            end;
+    end;
+
+    // Controller behavior is driven by received demand, not by its own time schedule.
+    discrete DemandController
+        port:
+            event input real demand_in;
+            event output real drive;
+            event output bool alarm;
+        value:
+            real last_demand = 0.0;
+            int mode = 0;
+            int received_count = 0;
+        state:
+            initial state Monitoring
+                when entry then
+                    statehold(infinite);
+                end;
+                when receive(demand_in) then
+                    last_demand = demand_in;
+                    received_count = received_count + 1;
+                    mode = 0;
+                    drive = 0.0;
+                    alarm = false;
+                    if last_demand < 0.0 then
+                        mode = 2;
+                        alarm = true;
+                    end;
+                    if last_demand > 0.0 then
+                        mode = 1;
+                        drive = last_demand;
+                    end;
+                    transition(EmitCommand);
+                end;
+            end;
+            // Send through an internal event so the scheduler routes it.
+            state EmitCommand
+                when entry then
+                    statehold(0.0);
+                end;
+                when timeout then
+                    send(drive, drive);
+                    send(alarm, alarm);
+                    transition(Monitoring);
+                end;
+            end;
+    end;
+
+    discrete CommandObserver
+        port:
+            event input real drive_in;
+        value:
+            real last_drive = 0.0;
+            int command_count = 0;
+        state:
+            initial state Observing
+                when entry then
+                    statehold(infinite);
+                end;
+                when receive(drive_in) then
+                    last_drive = drive_in;
+                    command_count = command_count + 1;
+                    transition(Observing);
+                end;
+            end;
+    end;
+
+    // Separate receiver for an independent event arriving at the same time.
+    discrete AlarmObserver
+        port:
+            event input bool alarm_in;
+        value:
+            bool alarm_active = false;
+            int alarm_count = 0;
+        state:
+            initial state Observing
+                when entry then
+                    statehold(infinite);
+                end;
+                when receive(alarm_in) then
+                    alarm_active = alarm_in;
+                    if alarm_in then
+                        alarm_count = alarm_count + 1;
+                    end;
+                    transition(Observing);
+                end;
+            end;
+    end;
+
+    couple PumpControlSystem
+        part:
+            DemandScenario scenario;
+            DemandController controller;
+            CommandObserver observer;
+            AlarmObserver alarm_observer;
+        connection:
+            connect(scenario.demand, controller.demand_in);
+            connect(controller.drive, observer.drive_in);
+            connect(controller.alarm, alarm_observer.alarm_in);
+    end;
+
+    pruning:
+        instance sys of PumpControlSystem {}
+    end;
+end;
+
+simulation of ExamplePumpLogical {
+    run instance sys;
+    solver StopTime = 8.0;
+}
+```
+
+Generate one complete logical XLanguage model for the following task. It should represent logical subsystems, ports, state/mode behavior, scenario events, and command/feedback logic. Use the previous requirement and use-case models as context. Return only XLanguage code.
+
+Logical model identifier: {BASE_NAME}LogicalModel
+Task:
+{TASK_REQUIREMENT}
+
+Requirement model:
+{REQUIREMENT_MODEL_TEXT}
+
+Use-case model:
+{USECASE_MODEL_TEXT}

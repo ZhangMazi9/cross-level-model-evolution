@@ -1,0 +1,73 @@
+task_id,model,G1,G2,G3,G4
+rflp_001,Qwen Plus,0.8,0,0.2,0.2
+rflp_001,DeepSeek Flash,0.4,0.4,0.6,0
+rflp_001,Qwen Flash,1,0,0.2,0.2
+rflp_001,MiniMax,0,0,0,0
+rflp_002,Qwen Plus,0.8,0,0.4,0
+rflp_002,DeepSeek Flash,0.6,0,0,0
+rflp_002,Qwen Flash,0.8,0,0.2,0.2
+rflp_002,MiniMax,0.4,0,0,0
+rflp_003,Qwen Plus,1,0,1,0
+rflp_003,DeepSeek Flash,1,0.4,0.8,0.4
+rflp_003,Qwen Flash,0.4,0.4,0.2,0.4
+rflp_003,MiniMax,0,0,0.8,0
+rflp_004,Qwen Plus,1,0.2,0.2,1
+rflp_004,DeepSeek Flash,1,0,1,0.2
+rflp_004,Qwen Flash,0.6,0,0.4,0.2
+rflp_004,MiniMax,0.8,0,0.2,0.4
+rflp_005,Qwen Plus,0.6,0,0,0
+rflp_005,DeepSeek Flash,1,0.2,0.2,0.4
+rflp_005,Qwen Flash,1,0,0.4,0.2
+rflp_005,MiniMax,0.4,0,0,0
+rflp_007,Qwen Plus,0.4,0,0.2,0
+rflp_007,DeepSeek Flash,1,0,0.8,0
+rflp_007,Qwen Flash,0.8,0,0.2,0.2
+rflp_007,MiniMax,0,0,0,0
+rflp_008,Qwen Plus,1,0,0.6,0.2
+rflp_008,DeepSeek Flash,0.8,0,1,0
+rflp_008,Qwen Flash,1,0,0.2,0.2
+rflp_008,MiniMax,0,0,0,0
+rflp_009,Qwen Plus,0.2,0,0.2,0
+rflp_009,DeepSeek Flash,0.2,0,0.4,0
+rflp_009,Qwen Flash,0.4,0,0.2,0
+rflp_009,MiniMax,0.2,0,0,0
+rflp_010,Qwen Plus,1,0.4,0.6,0.2
+rflp_010,DeepSeek Flash,0.8,0.2,0.6,0.2
+rflp_010,Qwen Flash,0.8,0.2,0.8,0.2
+rflp_010,MiniMax,0.8,0,0.2,0
+rflp_013,Qwen Plus,0.8,0,0.6,0
+rflp_013,DeepSeek Flash,1,0,0.4,0.4
+rflp_013,Qwen Flash,0.6,0,0.2,0.2
+rflp_013,MiniMax,0.6,0,0.2,0
+rflp_016,Qwen Plus,0.8,0,0,0
+rflp_016,DeepSeek Flash,1,0,0,0
+rflp_016,Qwen Flash,0.8,0,0,0
+rflp_016,MiniMax,0.8,0,0,0
+rflp_017,Qwen Plus,0,0,0,0
+rflp_017,DeepSeek Flash,0,0,0.2,0
+rflp_017,Qwen Flash,0,0,0,0
+rflp_017,MiniMax,0,0,0,0
+rflp_018,Qwen Plus,1,0,0.4,0
+rflp_018,DeepSeek Flash,1,0,0,0
+rflp_018,Qwen Flash,1,0,0.2,0
+rflp_018,MiniMax,0.6,0,0,0
+rflp_019,Qwen Plus,0.6,0,0.8,0
+rflp_019,DeepSeek Flash,0.8,0,0.6,0
+rflp_019,Qwen Flash,0.8,0.4,0,0
+rflp_019,MiniMax,0.8,0,0,0
+rflp_021,Qwen Plus,0.8,0,0.8,0
+rflp_021,DeepSeek Flash,0.8,0,0.6,0.2
+rflp_021,Qwen Flash,0.6,0,0,0
+rflp_021,MiniMax,0.6,0,0,0
+rflp_022,Qwen Plus,0.8,0.4,0.4,0.2
+rflp_022,DeepSeek Flash,1,0.2,0,0
+rflp_022,Qwen Flash,0.4,0.2,0.4,0
+rflp_022,MiniMax,0.4,0,0.2,0
+rflp_023,Qwen Plus,1,0,0.8,0
+rflp_023,DeepSeek Flash,0.6,0,0.8,0.2
+rflp_023,Qwen Flash,0.8,0,0.2,0
+rflp_023,MiniMax,0.8,0,0,0
+rflp_024,Qwen Plus,1,0,0.2,0.2
+rflp_024,DeepSeek Flash,1,0,0.2,0.2
+rflp_024,Qwen Flash,1,0,0.8,0
+rflp_024,MiniMax,0.6,0,0.2,0

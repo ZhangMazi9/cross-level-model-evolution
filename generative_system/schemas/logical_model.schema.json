@@ -1,0 +1,583 @@
+{
+  "$defs": {
+    "Assignment": {
+      "additionalProperties": false,
+      "properties": {
+        "variable": {
+          "description": "Declared mutable variable name; never a parameter, port or state",
+          "title": "Variable",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Literal or executable X expression using inputs, parameters, time and declared variables; no assignment statements or placeholder prose",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "variable",
+        "value"
+      ],
+      "title": "Assignment",
+      "type": "object"
+    },
+    "Connection": {
+      "additionalProperties": false,
+      "properties": {
+        "from_subsystem": {
+          "description": "Source subsystem name",
+          "title": "From Subsystem",
+          "type": "string"
+        },
+        "from_port": {
+          "description": "Source port name",
+          "title": "From Port",
+          "type": "string"
+        },
+        "to_subsystem": {
+          "description": "Target subsystem name",
+          "title": "To Subsystem",
+          "type": "string"
+        },
+        "to_port": {
+          "description": "Target port name",
+          "title": "To Port",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_subsystem",
+        "from_port",
+        "to_subsystem",
+        "to_port"
+      ],
+      "title": "Connection",
+      "type": "object"
+    },
+    "OutputAction": {
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "description": "Output port name",
+          "title": "Port",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Output value",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "port",
+        "value"
+      ],
+      "title": "OutputAction",
+      "type": "object"
+    },
+    "Parameter": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "Parameter",
+      "type": "object"
+    },
+    "Port": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "input",
+            "output"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "data_type": {
+          "enum": [
+            "real",
+            "bool"
+          ],
+          "title": "Data Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "signal_kind": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Semantic identity from the requirement and actual signal meaning, e.g. measured_pressure, target_pressure, mode_code. REQUIRED on connected ports in tasks with mandatory scenarios. Connected identities must match. Never label a mode code as a physical quantity to preserve an incorrect upstream wire.",
+          "title": "Signal Kind"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Canonical unit, or '1' for dimensionless. REQUIRED on connected ports in tasks with mandatory scenarios. Connected units must match; conversions require explicit model logic.",
+          "title": "Unit"
+        },
+        "required_usage": {
+          "default": false,
+          "description": "True only for an explicitly required functional input. Such inputs must be consumed and have a producing connection. Optional/observer inputs remain advisory; never invent activity to silence a diagnostic.",
+          "title": "Required Usage",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "direction",
+        "data_type",
+        "name"
+      ],
+      "title": "Port",
+      "type": "object"
+    },
+    "ScenarioWitness": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "description": "Exact ID from mandatory_scenarios in the authoritative source context. One witness for each required scenario; do not omit or invent IDs.",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "source_subsystem": {
+          "description": "External stimulus subsystem that actually sends this scenario's changing input",
+          "title": "Source Subsystem",
+          "type": "string"
+        },
+        "source_port": {
+          "description": "Its output port. Provide at least two distinct, statically inspectable literal or parameter values on reachable timed transitions, including the required event/disturbance. Example timestamps may change.",
+          "title": "Source Port",
+          "type": "string"
+        },
+        "target_subsystem": {
+          "description": "Direct receiver of this source output",
+          "title": "Target Subsystem",
+          "type": "string"
+        },
+        "target_port": {
+          "description": "Consumed input directly connected to the source output",
+          "title": "Target Port",
+          "type": "string"
+        },
+        "response_subsystem": {
+          "description": "Business subsystem whose logic implements the required response; must be connected downstream of the stimulus",
+          "title": "Response Subsystem",
+          "type": "string"
+        },
+        "response_state": {
+          "description": "Reachable state with actual receive/guard/action behavior implementing the requirement. Coverage metadata does not replace executable behavior.",
+          "title": "Response State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "source_subsystem",
+        "source_port",
+        "target_subsystem",
+        "target_port",
+        "response_subsystem",
+        "response_state"
+      ],
+      "title": "ScenarioWitness",
+      "type": "object"
+    },
+    "State": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "is_initial": {
+          "default": false,
+          "title": "Is Initial",
+          "type": "boolean"
+        },
+        "entry_hold_time": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.0,
+          "description": "Finite nonnegative state hold time; explicitly declare it for timeout states",
+          "title": "Entry Hold Time"
+        },
+        "transitions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "title": "Transitions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "State",
+      "type": "object"
+    },
+    "SubSystem": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "default": "business",
+          "enum": [
+            "business",
+            "external_source",
+            "observer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "boundary_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "stimulus",
+                "passive"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For external_source: stimulus generates actual logical test inputs; passive is an unexercised boundary. A mandatory scenario must use stimulus, with finite scheduled events and real value changes. Never provide prescribed physical responses.",
+          "title": "Boundary Mode"
+        },
+        "parameters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "variables": {
+          "description": "Persistent typed internal variables. Declare the memory and intermediate calculations needed to implement Step1-8 behavior; parameters are immutable configuration. Use transition assignments to update variables and outputs to send computed values.",
+          "items": {
+            "$ref": "#/$defs/Variable"
+          },
+          "title": "Variables",
+          "type": "array"
+        },
+        "ports": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Port"
+          },
+          "title": "Ports",
+          "type": "array"
+        },
+        "states": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/State"
+          },
+          "title": "States",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SubSystem",
+      "type": "object"
+    },
+    "TimingRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "source_file": {
+          "description": "Step1-8 relative source file containing a formal duration/timeout/deadline requirement",
+          "title": "Source File",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Verbatim source excerpt; an example timeline is not a formal requirement",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_file",
+        "quote"
+      ],
+      "title": "TimingRequirement",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "properties": {
+        "behavior_rule_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Behavior Rule Id"
+        },
+        "trigger_type": {
+          "enum": [
+            "timeover",
+            "receive"
+          ],
+          "title": "Trigger Type",
+          "type": "string"
+        },
+        "trigger_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trigger Value"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "target_state": {
+          "description": "Target state name",
+          "title": "Target State",
+          "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First matching guard only. If omitted on all shared-trigger branches, use their declared list order; otherwise specify distinct priorities on ALL branches, smaller first. An unconditional or true fallback must be last. Guards see pre-assignment memory and current input. behavior_rule_id never changes execution order.",
+          "title": "Priority"
+        },
+        "assignments": {
+          "description": "Execute sequentially AFTER guard selection and BEFORE outputs. Later assignments see earlier updates. Cache received inputs here; preserve previous values before overwriting them. No implicit assignments occur.",
+          "items": {
+            "$ref": "#/$defs/Assignment"
+          },
+          "title": "Assignments",
+          "type": "array"
+        },
+        "outputs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OutputAction"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "post_assignments": {
+          "description": "Execute sequentially AFTER all outputs, before transitioning. Useful for updating previous-value memory after emitting a change. Overall order: guard, assignments, outputs, post_assignments, transition.",
+          "items": {
+            "$ref": "#/$defs/Assignment"
+          },
+          "title": "Post Assignments",
+          "type": "array"
+        },
+        "timing_requirement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimingRequirement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "trigger_type",
+        "target_state"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "Variable": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "data_type": {
+          "enum": [
+            "real",
+            "bool",
+            "int"
+          ],
+          "title": "Data Type",
+          "type": "string"
+        },
+        "initial_value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "Persistent internal memory, initialized once; use for cached inputs, previous values, counters and timestamps. Not reset on state entry.",
+          "title": "Initial Value"
+        }
+      },
+      "required": [
+        "name",
+        "data_type",
+        "initial_value"
+      ],
+      "title": "Variable",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "simulation_stop_time": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional explicit simulation horizon in seconds, independent of the advisory timeline. Omit when not specified. Compile-only validation does not run simulation.",
+      "title": "Simulation Stop Time"
+    },
+    "subsystems": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SubSystem"
+      },
+      "title": "Subsystems",
+      "type": "array"
+    },
+    "connections": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Connection"
+      },
+      "title": "Connections",
+      "type": "array"
+    },
+    "scenario_witnesses": {
+      "description": "Required when mandatory_scenarios is nonempty. Lightweight source-to-response bindings, not a prescribed state machine. All required scenarios must remain in the compiled logical artifact even when no simulation is executed.",
+      "items": {
+        "$ref": "#/$defs/ScenarioWitness"
+      },
+      "title": "Scenario Witnesses",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "SystemModel",
+  "type": "object"
+}

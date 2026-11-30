@@ -1,0 +1,47 @@
+
+Use-case model syntax guide:
+- File form:
+  Us <identifier>
+  actor:
+    <actor_identifier>;
+  end;
+  system <identifier>
+    usecase:
+      <use_case_identifier>;
+    correlation:
+      include(use_case_a,use_case_b);
+      extend(actor_or_use_case,use_case);
+      interact(actor,use_case);
+      generalize(special_use_case,general_use_case);
+  end;
+  end;
+- Use ASCII identifiers without spaces or quotation marks.
+
+One-shot example:
+Us simple_pump_system
+actor:
+  operator;
+  flow_sensor;
+end;
+system simple_pump_system
+  usecase:
+    set_flow_target;
+    monitor_outlet_flow;
+    regulate_pump_speed;
+    handle_low_pressure;
+  correlation:
+    interact(operator,set_flow_target);
+    include(set_flow_target,regulate_pump_speed);
+    include(monitor_outlet_flow,regulate_pump_speed);
+    extend(handle_low_pressure,regulate_pump_speed);
+end;
+end;
+
+Generate one complete use-case model for the following task. Use the previous requirement model as context. Return only model text.
+
+Model identifier: {BASE_NAME}
+Task:
+{TASK_REQUIREMENT}
+
+Previous requirement model:
+{REQUIREMENT_MODEL_TEXT}

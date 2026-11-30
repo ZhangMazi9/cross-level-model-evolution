@@ -1,0 +1,507 @@
+{
+  "$defs": {
+    "PhysicalComponent": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "continuous",
+            "block"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "parameters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PhysicalParameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "values": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PhysicalValue"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "ports": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PhysicalPort"
+          },
+          "title": "Ports",
+          "type": "array"
+        },
+        "initial_equations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Initial Equations",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Equations",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "PhysicalComponent",
+      "type": "object"
+    },
+    "PhysicalConnection": {
+      "properties": {
+        "from_instance": {
+          "title": "From Instance",
+          "type": "string"
+        },
+        "from_port": {
+          "title": "From Port",
+          "type": "string"
+        },
+        "to_instance": {
+          "title": "To Instance",
+          "type": "string"
+        },
+        "to_port": {
+          "title": "To Port",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_instance",
+        "from_port",
+        "to_instance",
+        "to_port"
+      ],
+      "title": "PhysicalConnection",
+      "type": "object"
+    },
+    "PhysicalCouple": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "parts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PhysicalPart"
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "connections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PhysicalConnection"
+          },
+          "title": "Connections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PhysicalCouple",
+      "type": "object"
+    },
+    "PhysicalParameter": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "data_type": {
+          "default": "real",
+          "enum": [
+            "int",
+            "real",
+            "bool",
+            "string"
+          ],
+          "title": "Data Type",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Value"
+        },
+        "dimensions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional array/matrix dimensions, e.g. [18, 2].",
+          "title": "Dimensions"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "PhysicalParameter",
+      "type": "object"
+    },
+    "PhysicalPart": {
+      "properties": {
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "instance": {
+          "title": "Instance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "instance"
+      ],
+      "title": "PhysicalPart",
+      "type": "object"
+    },
+    "PhysicalPort": {
+      "properties": {
+        "direction": {
+          "enum": [
+            "input",
+            "output"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "data_type": {
+          "default": "real",
+          "enum": [
+            "int",
+            "real",
+            "bool",
+            "string"
+          ],
+          "title": "Data Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "direction",
+        "name"
+      ],
+      "title": "PhysicalPort",
+      "type": "object"
+    },
+    "PhysicalPruning": {
+      "properties": {
+        "instance_name": {
+          "default": "sys",
+          "title": "Instance Name",
+          "type": "string"
+        },
+        "couple_name": {
+          "title": "Couple Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "couple_name"
+      ],
+      "title": "PhysicalPruning",
+      "type": "object"
+    },
+    "PhysicalSimulation": {
+      "properties": {
+        "model_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Name"
+        },
+        "run_instance": {
+          "default": "sys",
+          "title": "Run Instance",
+          "type": "string"
+        },
+        "stop_time": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Time"
+        },
+        "solver_options": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "default": {},
+          "title": "Solver Options",
+          "type": "object"
+        }
+      },
+      "title": "PhysicalSimulation",
+      "type": "object"
+    },
+    "PhysicalValue": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "data_type": {
+          "default": "real",
+          "enum": [
+            "int",
+            "real",
+            "bool",
+            "string"
+          ],
+          "title": "Data Type",
+          "type": "string"
+        },
+        "initial": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Initial"
+        },
+        "dimensions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dimensions"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PhysicalValue",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "package_name": {
+      "title": "Package Name",
+      "type": "string"
+    },
+    "components": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PhysicalComponent"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "couple": {
+      "$ref": "#/$defs/PhysicalCouple"
+    },
+    "pruning": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PhysicalPruning"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "simulation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PhysicalSimulation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "package_name",
+    "couple"
+  ],
+  "title": "PhysicalModel",
+  "type": "object"
+}

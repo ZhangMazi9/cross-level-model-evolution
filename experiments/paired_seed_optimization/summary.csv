@@ -1,0 +1,7 @@
+tolerance_percent,threshold_peak_sum_m_s2,initialization,hit_runs,total_runs,mean_budget_capped_evals,median_budget_capped_evals,min_budget_capped_evals,max_budget_capped_evals,evaluation_budget
+0.1,39.3691475078205,original,9,10,175,132.5,28,408,408
+0.1,39.3691475078205,concept,10,10,41.3,33,13,106,408
+0.25,39.4281422343557,original,10,10,31.6,7.5,2,109,408
+0.25,39.4281422343557,concept,10,10,1,1,1,1,408
+0.5,39.526466778581025,original,10,10,9.3,3.5,2,58,408
+0.5,39.526466778581025,concept,10,10,1,1,1,1,408

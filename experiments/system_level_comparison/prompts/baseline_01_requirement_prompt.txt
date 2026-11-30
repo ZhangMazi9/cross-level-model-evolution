@@ -1,0 +1,59 @@
+
+ReqXL requirement syntax guide:
+- File form: Req <identifier> ... end;
+- Stakeholder: stakeholder <identifier>: end;
+- Need:
+  need <identifier>:
+    Id: "SN.1";
+    Stakeholder: "operator";
+    Text: "plain one-line text";
+    Source: "user requirement";
+  end;
+- Requirement:
+  requirement <identifier>:
+    Id: "SR.1";
+    Priority: High;
+    Type: Functional;
+    Level: SystemReq;
+    Text: "The system shall ... while ...";
+    Responsible_stakeholder: "operator";
+  end;
+- Allowed Priority values: High, Medium, Low.
+- Allowed Type values: Functional, Performance, Design, Environmental, Suitability.
+- Allowed Level values: SystemReq, ComponentReq.
+- Optional traceability block:
+  traceability:
+    presenter(operator, need_name);
+    trace(need_name, requirement_name);
+  end;
+- Identifiers must use letters, digits, and underscores only, and must not start with a digit.
+
+One-shot example:
+Req simple_pump_system
+stakeholder operator:
+end;
+need maintain_flow_need:
+  Id: "SN.1";
+  Stakeholder: "operator";
+  Text: "The pump system should maintain the requested outlet flow under demand changes";
+  Source: "user requirement";
+end;
+requirement regulate_flow_req:
+  Id: "SR.1";
+  Priority: High;
+  Type: Functional;
+  Level: SystemReq;
+  Text: "The pump system shall regulate outlet flow to the requested setpoint while inlet pressure remains available";
+  Responsible_stakeholder: "operator";
+end;
+traceability:
+  presenter(operator, maintain_flow_need);
+  trace(maintain_flow_need, regulate_flow_req);
+end;
+end;
+
+Generate one complete ReqXL requirement model for the following task. Return only the model text, no Markdown, no explanation.
+
+Model identifier: {BASE_NAME}
+Task:
+{TASK_REQUIREMENT}

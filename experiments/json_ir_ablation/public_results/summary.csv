@@ -1,0 +1,17 @@
+model,group,runs,compile_pass,dynamic_pass,compile_rate,dynamic_rate
+Qwen Plus,G1,90,76,68,0.844444,0.755556
+Qwen Plus,G2,90,22,5,0.244444,0.055556
+Qwen Plus,G3,90,42,37,0.466667,0.411111
+Qwen Plus,G4,90,43,10,0.477778,0.111111
+DeepSeek Flash,G1,90,80,70,0.888889,0.777778
+DeepSeek Flash,G2,90,25,7,0.277778,0.077778
+DeepSeek Flash,G3,90,43,41,0.477778,0.455556
+DeepSeek Flash,G4,90,42,11,0.466667,0.122222
+Qwen Flash,G1,90,73,64,0.811111,0.711111
+Qwen Flash,G2,90,27,6,0.3,0.066667
+Qwen Flash,G3,90,24,23,0.266667,0.255556
+Qwen Flash,G4,90,21,10,0.233333,0.111111
+MiniMax,G1,90,42,39,0.466667,0.433333
+MiniMax,G2,90,1,0,0.011111,0
+MiniMax,G3,90,9,9,0.1,0.1
+MiniMax,G4,90,12,2,0.133333,0.022222
