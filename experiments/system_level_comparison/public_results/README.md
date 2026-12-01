@@ -4,8 +4,8 @@
 | --- | --- |
 | [checks_baseline.csv](checks_baseline.csv) | Task-level check results for the stage-wise direct-generation baseline |
 | [checks_method.csv](checks_method.csv) | Task-level check results for the proposed method |
-| [scores_baseline.xlsx](scores_baseline.xlsx) | Semantic-quality scores for the baseline |
-| [scores_method.xlsx](scores_method.xlsx) | Semantic-quality scores for the proposed method |
+| [scores_baseline.csv](scores_baseline.csv) | Semantic-quality scores for the baseline |
+| [scores_method.csv](scores_method.csv) | Semantic-quality scores for the proposed method |
 
 ## Check Results
 
